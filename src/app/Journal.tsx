@@ -1456,29 +1456,39 @@ export default function Journal() {
                   {field('sleep')}
                   <fieldset>
                     <legend className="mb-2 text-sm font-semibold">Did you move today?</legend>
-                    <div className="flex gap-2">
-                      {(['yes', 'no'] as const).map((value) => (
-                        <button
-                          key={value}
-                          type="button"
-                          aria-pressed={draft.movement === value}
-                          className={`${quiet} capitalize ${draft.movement === value ? 'bg-moss text-pine' : ''}`}
-                          onClick={() => {
-                            if (!date || date !== today || !user) return
-                            setDrafts((prev) => {
-                              const current = prev[date] ?? draft
-                              const nextMovement = current.movement === value ? null : value
-                              const next = { ...prev, [date]: { ...current, movement: nextMovement } }
-                              writeDrafts(user.uid, next)
-                              return next
-                            })
-                            setStatus('')
-                          }}
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={draft.movement === 'yes'}
+                      aria-label="Did you move today"
+                      disabled={working || loadingDay || !isEditableDay}
+                      onClick={() => {
+                        if (!date || date !== today || !user) return
+                        setDrafts((prev) => {
+                          const current = prev[date] ?? draft
+                          const nextMovement: 'yes' | 'no' = current.movement === 'yes' ? 'no' : 'yes'
+                          const next = { ...prev, [date]: { ...current, movement: nextMovement } }
+                          writeDrafts(user.uid, next)
+                          return next
+                        })
+                        setStatus('')
+                      }}
+                      className="flex min-h-11 w-fit items-center gap-3 rounded-lg border border-line bg-[#f8f9f5] px-3 py-1.5 hover:bg-moss disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`relative grid h-7 w-12 shrink-0 place-items-center rounded-full transition-colors ${draft.movement === 'yes' ? 'bg-pine' : 'bg-[#dfe3d8]'}`}
+                      >
+                        <span
+                          className={`absolute grid size-5 place-items-center rounded-full text-[11px] font-bold shadow-sm transition-transform ${draft.movement === 'yes' ? 'translate-x-2.5 bg-white text-pine' : '-translate-x-2.5 bg-white text-muted'}`}
                         >
-                          {value}
-                        </button>
-                      ))}
-                    </div>
+                          {draft.movement === 'yes' ? 'Y' : 'N'}
+                        </span>
+                      </span>
+                      <span className="text-sm font-semibold text-pine">
+                        {draft.movement === 'yes' ? 'Moved' : draft.movement === 'no' ? 'Rest / no movement' : 'Not selected'}
+                      </span>
+                    </button>
                   </fieldset>
                   {field('movementNote')}
                   <fieldset>
