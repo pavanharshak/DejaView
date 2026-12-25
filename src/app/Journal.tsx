@@ -562,7 +562,7 @@ function Insights({
   }, [uid, date, windowLength, refreshKey])
 
   const scored = entries.filter((e) => e.mood || e.energy)
-  const chartEntries = [...scored].sort((a, b) => a.date.localeCompare(b.date))
+  const chartEntries = [...scored].sort((a, b) => b.date.localeCompare(a.date))
   const habitCounts = habits.map((habit) => ({
     habit,
     count: entries.filter((entry) => entry.habits?.includes(habit)).length,
