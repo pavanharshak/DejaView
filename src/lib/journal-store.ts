@@ -3,9 +3,7 @@
 import {
   collection,
   doc,
-  getDoc,
   getDocFromServer,
-  getDocs,
   getDocsFromServer,
   query,
   serverTimestamp,
@@ -422,7 +420,7 @@ export async function saveEntryToFirestore(
     }
     throw error
   }
-  const saved = await getDoc(ref)
+  const saved = await getDocFromServer(ref)
   if (saved.exists()) entry._baseUpdatedAt = saved.data().updatedAt
   return { entry }
 }

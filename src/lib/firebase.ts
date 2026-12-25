@@ -2,13 +2,7 @@
 
 import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app'
 import { getAuth, GoogleAuthProvider, type Auth } from 'firebase/auth'
-import {
-  getFirestore,
-  initializeFirestore,
-  persistentLocalCache,
-  persistentMultipleTabManager,
-  type Firestore,
-} from 'firebase/firestore'
+import { getFirestore, type Firestore } from 'firebase/firestore'
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -52,21 +46,7 @@ export function getFirebaseAuth(): Auth {
 
 export function getFirebaseDb(): Firestore {
   if (!dbInstance) {
-    const app = getFirebaseApp()
-    if (typeof window !== 'undefined') {
-      try {
-        dbInstance = initializeFirestore(app, {
-          localCache: persistentLocalCache({
-            tabManager: persistentMultipleTabManager(),
-          }),
-        })
-      } catch {
-        // Fallback if Firestore was already initialized (e.g., Fast Refresh in dev)
-        dbInstance = getFirestore(app)
-      }
-    } else {
-      dbInstance = getFirestore(app)
-    }
+    dbInstance = getFirestore(getFirebaseApp())
   }
   return dbInstance
 }
