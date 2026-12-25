@@ -563,9 +563,6 @@ function Insights({
 
   const scored = entries.filter((e) => e.mood || e.energy)
   const chartEntries = [...scored].sort((a, b) => a.date.localeCompare(b.date))
-  const moodCounts = [1, 2, 3, 4, 5].map((rating) =>
-    entries.filter((entry) => entry.mood === rating).length,
-  )
   const habitCounts = habits.map((habit) => ({
     habit,
     count: entries.filter((entry) => entry.habits?.includes(habit)).length,
@@ -681,25 +678,7 @@ function Insights({
           <section className="w-full min-w-0 max-w-full overflow-hidden border-t border-line pt-4">
             <h3 className="font-editorial text-xl">Mood & habit patterns</h3>
             <p className="text-xs text-muted">How often each rating and habit appears</p>
-            <div className="mt-5 grid w-full max-w-full min-w-0 grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-              <div>
-                <p className="mb-2 text-sm font-semibold">Mood distribution</p>
-                <div className="grid h-32 grid-cols-5 items-end gap-2 border-b border-line pb-1">
-                  {moodCounts.map((count, index) => (
-                    <div key={index} className="flex h-full flex-col justify-end text-center">
-                      <span className="mb-1 text-xs text-muted">{count}</span>
-                      <div
-                        className="mx-auto w-full max-w-10 rounded-t-md bg-[#d7a092]"
-                        style={{ height: `${count ? Math.max(12, (count / Math.max(...moodCounts)) * 100) : 4}%` }}
-                        title={`${index + 1}: ${count} entries`}
-                      />
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-1 grid grid-cols-5 text-center text-xs text-muted">
-                  {[1, 2, 3, 4, 5].map((rating) => <span key={rating}>{rating}</span>)}
-                </div>
-              </div>
+            <div className="mt-5 grid w-full max-w-full min-w-0 grid-cols-1 gap-5">
               <div className="min-w-0 max-w-full">
                 <p className="mb-3 text-sm font-semibold">Habit consistency</p>
                 <div className="mb-4 flex flex-wrap gap-3">
