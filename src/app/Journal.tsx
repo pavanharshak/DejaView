@@ -1463,7 +1463,17 @@ export default function Journal() {
                           type="button"
                           aria-pressed={draft.movement === value}
                           className={`${quiet} capitalize ${draft.movement === value ? 'bg-moss text-pine' : ''}`}
-                          onClick={() => patch({ movement: draft.movement === value ? null : value })}
+                          onClick={() => {
+                            if (!date || date !== today || !user) return
+                            setDrafts((prev) => {
+                              const current = prev[date] ?? draft
+                              const nextMovement = current.movement === value ? null : value
+                              const next = { ...prev, [date]: { ...current, movement: nextMovement } }
+                              writeDrafts(user.uid, next)
+                              return next
+                            })
+                            setStatus('')
+                          }}
                         >
                           {value}
                         </button>
