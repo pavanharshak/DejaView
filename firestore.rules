@@ -1,0 +1,106 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+      // Optional: to restrict this app strictly to ONLY your personal Google account,
+      // replace the line above with:
+      // return request.auth != null
+      //   && request.auth.uid == userId
+      //   && request.auth.token.email_verified == true
+      //   && request.auth.token.email == 'your.email@gmail.com';
+    }
+
+    function optionalText(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function optionalRating(data, key) {
+      return !(key in data)
+        || data[key] == null
+        || (data[key] is int && data[key] >= 1 && data[key] <= 5);
+    }
+
+    function validEntry(entryDate) {
+      let data = request.resource.data;
+      let allowedKeys = [
+        'date',
+        'monthDay',
+        'year',
+        'mood',
+        'energy',
+        'movement',
+        'habits',
+        'headline',
+        'trigger',
+        'win',
+        'friction',
+        'learned',
+        'sleep',
+        'movementNote',
+        'goal',
+        'priority',
+        'future',
+        'updatedAt',
+        'baseUpdatedAt',
+        'timezone',
+        'timezoneOffsetMinutes',
+        'localDate',
+      ];
+      return entryDate.matches('^[1-9][0-9]{3}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+        && data.keys().hasOnly(allowedKeys)
+        && data.keys().hasAll(['date', 'monthDay', 'year', 'updatedAt'])
+        && data.date == entryDate
+        && data.monthDay is string
+        && data.monthDay.matches('^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+        && data.date.matches('^[1-9][0-9]{3}-' + data.monthDay + '$')
+        && data.year is int
+        && data.year >= 1000
+        && data.year <= 9999
+        && data.keys().hasAll(['timezone', 'timezoneOffsetMinutes', 'localDate'])
+        && data.timezone is string
+        && data.timezone.size() >= 1
+        && data.timezone.size() <= 100
+        && data.timezoneOffsetMinutes is int
+        && data.timezoneOffsetMinutes >= -840
+        && data.timezoneOffsetMinutes <= 840
+        && data.localDate == entryDate
+        && data.updatedAt == request.time
+        && optionalRating(data, 'mood')
+        && optionalRating(data, 'energy')
+        && (!('movement' in data) || data.movement == null || data.movement in ['yes', 'no'])
+        && (!('habits' in data)
+          || (data.habits is list
+            && data.habits.size() <= 4
+            && data.habits.hasOnly(['Hydration', 'Food', 'Sweating Out', 'Learning'])))
+        && optionalText(data, 'headline', 140)
+        && optionalText(data, 'trigger', 2000)
+        && optionalText(data, 'win', 2000)
+        && optionalText(data, 'friction', 2000)
+        && optionalText(data, 'learned', 2000)
+        && optionalText(data, 'sleep', 2000)
+        && optionalText(data, 'movementNote', 2000)
+        && optionalText(data, 'goal', 2000)
+        && optionalText(data, 'priority', 2000)
+        && optionalText(data, 'future', 2000);
+    }
+
+    match /users/{userId}/entries/{entryDate} {
+      allow read: if isOwner(userId);
+      allow delete: if false;
+      allow create: if isOwner(userId)
+        && validEntry(entryDate);
+      allow update: if isOwner(userId)
+        && validEntry(entryDate)
+        && 'baseUpdatedAt' in request.resource.data
+        && request.resource.data.baseUpdatedAt is timestamp
+        && request.resource.data.baseUpdatedAt == resource.data.updatedAt;
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
