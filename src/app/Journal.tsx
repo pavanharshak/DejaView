@@ -471,14 +471,16 @@ function MoodCalendar({
   const first = new Date(Date.UTC(year, monthNumber - 1, 1))
   const daysInMonth = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate()
   const startOffset = first.getUTCDay()
-  const wellbeingByDate = new Map(
-    entries
-      .filter((entry) => entry.mood != null || entry.energy != null)
-      .map((entry) => {
-        const values = [entry.mood, entry.energy].filter((value): value is number => value != null)
-        return [entry.date, Math.round(values.reduce((sum, value) => sum + value, 0) / values.length)]
-      }),
-  )
+  const wellbeingByDate = new Map<string, number>()
+  for (const entry of entries) {
+    if (!entry.date.startsWith(`${month}-`)) continue
+    const values = [entry.mood, entry.energy].filter((value): value is number => value != null)
+    if (!values.length) continue
+    wellbeingByDate.set(
+      entry.date,
+      Math.round(values.reduce((sum, value) => sum + value, 0) / values.length),
+    )
+  }
 
   const shiftMonth = (delta: number) => {
     const next = new Date(Date.UTC(year, monthNumber - 1 + delta, 1))
