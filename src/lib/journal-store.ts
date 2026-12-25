@@ -4,7 +4,9 @@ import {
   collection,
   doc,
   getDoc,
+  getDocFromServer,
   getDocs,
+  getDocsFromServer,
   query,
   serverTimestamp,
   runTransaction,
@@ -277,7 +279,7 @@ export async function fetchEntry(uid: string, date: string): Promise<Entry | nul
     return readTestEntries().find((entry) => entry.date === date) ?? null
   }
   if (!validDate(date)) return null
-  const snap = await getDoc(entryDocRef(uid, date))
+  const snap = await getDocFromServer(entryDocRef(uid, date))
   if (!snap.exists()) return null
   return toEntry(snap.id, snap.data())
 }
@@ -292,7 +294,7 @@ export async function fetchEntriesByMonthDay(uid: string, monthDay: string): Pro
   }
   if (!/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(monthDay)) return []
   const q = query(entriesCollection(uid), where('monthDay', '==', monthDay))
-  const snap = await getDocs(q)
+  const snap = await getDocsFromServer(q)
   const items: Entry[] = []
   snap.forEach((docSnap) => {
     const parsed = toEntry(docSnap.id, docSnap.data())
@@ -318,7 +320,7 @@ export async function fetchEntriesInRange(
     where('date', '>=', startDate),
     where('date', '<=', endDate),
   )
-  const snap = await getDocs(q)
+  const snap = await getDocsFromServer(q)
   const items: Entry[] = []
   snap.forEach((docSnap) => {
     const parsed = toEntry(docSnap.id, docSnap.data())
@@ -334,7 +336,7 @@ export async function fetchAllEntries(uid: string): Promise<Entry[]> {
   if (uid === TEST_USER_UID) {
     return readTestEntries().sort((a, b) => b.date.localeCompare(a.date))
   }
-  const snap = await getDocs(entriesCollection(uid))
+  const snap = await getDocsFromServer(entriesCollection(uid))
   const items: Entry[] = []
   snap.forEach((docSnap) => {
     const parsed = toEntry(docSnap.id, docSnap.data())

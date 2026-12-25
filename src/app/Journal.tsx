@@ -1094,6 +1094,21 @@ export default function Journal() {
   async function handleSignOut() {
     setWorking(true)
     try {
+      let retainedDraft = false
+      if (!previewMode && user) {
+        const today = localDay()
+        const draft = drafts[today] ?? saved ?? null
+        if (draft && hasReflection(draft)) {
+          const result = await saveEntryToFirestore(user.uid, draft)
+          if (!result.entry) {
+            retainedDraft = true
+            setStatus(result.error || 'Your draft could not be saved. It was kept locally before sign-out.')
+          } else {
+            writeDrafts(user.uid, {})
+            setDrafts({})
+          }
+        }
+      }
       if (accountUid.current && !previewMode) {
         await deleteDoc(doc(getFirebaseDb(), 'users', accountUid.current, 'activeSession', 'main')).catch(() => undefined)
       }
@@ -1106,9 +1121,8 @@ export default function Journal() {
       }
       setSavedByDate({})
       setMonthDayCache({})
-      setDrafts({})
-      if (accountUid.current) writeDrafts(accountUid.current, {})
-      setStatus('Signed out.')
+      if (!retainedDraft) setDrafts({})
+      if (!retainedDraft) setStatus('Signed out.')
     } catch {
       setStatus('Could not sign out. Please try again.')
     } finally {
