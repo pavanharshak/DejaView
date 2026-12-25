@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth'
+import { deleteDoc, doc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore'
 import {
   createGoogleProvider,
   getFirebaseAuth,
+  getFirebaseDb,
   isFirebaseConfigured,
   TEST_USER_UID,
   enableTestPreview,
@@ -847,6 +849,8 @@ export default function Journal() {
 
   const dialog = useRef<HTMLDialogElement>(null)
   const accountUid = useRef<string | null>(null)
+  const localSessionId = useRef<string | null>(null)
+  const sessionUnsubscribe = useRef<(() => void) | null>(null)
 
   useEffect(() => {
     if (!Object.keys(drafts).length) return
@@ -885,11 +889,48 @@ export default function Journal() {
         setMonthDayCache({})
         setDrafts(nextUser ? readDrafts(nextUser.uid) : {})
       }
+
+      if (nextUser) {
+        if (changedAccount || !localSessionId.current) {
+          sessionUnsubscribe.current?.()
+          localSessionId.current = crypto.randomUUID()
+          const uid = nextUser.uid
+          const sessionId = localSessionId.current
+          const sessionRef = doc(getFirebaseDb(), 'users', uid, 'activeSession', 'main')
+          void setDoc(sessionRef, {
+            sessionId,
+            updatedAt: serverTimestamp(),
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+          }).catch(() => {
+            setStatus('Could not establish a single active session. Please try again.')
+          })
+          sessionUnsubscribe.current = onSnapshot(sessionRef, (snapshot) => {
+            const activeSessionId = snapshot.data()?.sessionId
+            if (!snapshot.exists() || !activeSessionId || activeSessionId === sessionId) return
+            void (async () => {
+              const draft = readDrafts(uid)[localDay()]
+              if (draft && hasReflection(draft)) {
+                await saveEntryToFirestore(uid, draft)
+              }
+              writeDrafts(uid, {})
+              setDrafts({})
+              setStatus('A newer sign-in started. Your draft was saved and this session was signed out.')
+              await signOut(auth).catch(() => undefined)
+            })()
+          })
+        }
+      } else {
+        sessionUnsubscribe.current?.()
+        sessionUnsubscribe.current = null
+        localSessionId.current = null
+      }
     })
 
     return () => {
       window.clearInterval(timer)
       document.removeEventListener('visibilitychange', refreshDay)
+      sessionUnsubscribe.current?.()
+      sessionUnsubscribe.current = null
       unsubscribe()
     }
   }, [])
@@ -1044,6 +1085,9 @@ export default function Journal() {
   async function handleSignOut() {
     setWorking(true)
     try {
+      if (accountUid.current && !previewMode) {
+        await deleteDoc(doc(getFirebaseDb(), 'users', accountUid.current, 'activeSession', 'main')).catch(() => undefined)
+      }
       if (previewMode) {
         setPreviewMode(false)
         setUser(null)

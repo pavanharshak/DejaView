@@ -86,6 +86,17 @@ service cloud.firestore {
         && optionalText(data, 'future', 2000);
     }
 
+    match /users/{userId}/activeSession/{sessionId} {
+      allow read: if isOwner(userId);
+      allow delete: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly(['sessionId', 'updatedAt', 'timezone'])
+        && request.resource.data.sessionId is string
+        && request.resource.data.sessionId.size() >= 1
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.timezone is string;
+    }
+
     match /users/{userId}/entries/{entryDate} {
       allow read: if isOwner(userId);
       allow delete: if false;
