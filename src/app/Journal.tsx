@@ -448,6 +448,25 @@ function MoodCalendar({
   month: string
   setMonth: (month: string) => void
 }) {
+  const calendarRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const handlePointerDown = (event: PointerEvent) => {
+      if (calendarRef.current && !calendarRef.current.contains(event.target as Node)) {
+        onClose()
+      }
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [onClose])
+
   const [year, monthNumber] = month.split('-').map(Number)
   const first = new Date(Date.UTC(year, monthNumber - 1, 1))
   const daysInMonth = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate()
@@ -473,7 +492,7 @@ function MoodCalendar({
   })
 
   return (
-    <div className="absolute right-0 z-50 mt-2 w-[310px] rounded-xl border border-line bg-white p-3 shadow-xl" role="dialog" aria-label="Choose journal date">
+    <div ref={calendarRef} className="fixed inset-x-3 top-1/2 z-50 max-h-[calc(100vh-1.5rem)] -translate-y-1/2 overflow-y-auto rounded-xl border border-line bg-white p-3 shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[310px] sm:max-h-none sm:-translate-y-0" role="dialog" aria-label="Choose journal date">
       <div className="mb-2 flex items-center justify-between">
         <button type="button" className="grid size-9 place-items-center rounded-lg hover:bg-moss" aria-label="Previous month" onClick={() => shiftMonth(-1)}>
           <Icon name="left" size={16} />
@@ -519,7 +538,7 @@ function MoodCalendar({
           )
         })}
       </div>
-      <div className="mt-3 flex items-center justify-between border-t border-line pt-2 text-[11px] text-muted">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2 text-[11px] text-muted">
         <span className="flex items-center gap-1"><span className="size-2 rounded-sm bg-[#f4b6b1]" /> Avg. 1</span>
         <span className="flex items-center gap-1"><span className="size-2 rounded-sm bg-[#f7dfa1]" /> Avg. 2–3</span>
         <span className="flex items-center gap-1"><span className="size-2 rounded-sm bg-[#bad8b2]" /> Avg. 4–5</span>
