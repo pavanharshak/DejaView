@@ -699,27 +699,39 @@ function Insights({
                   })}
                 </div>
                 <p className="mb-2 text-xs font-semibold text-muted">Daily habit map</p>
-                <div className="max-w-full overflow-x-auto pb-2 overscroll-x-contain">
-                  <div className="grid min-w-max gap-2">
+                <div className="grid gap-2">
                   {habitCounts.map(({ habit }) => (
-                    <div key={habit} className="grid grid-cols-[92px_auto] items-center gap-2">
-                      <span className="truncate text-xs font-semibold" title={habit}>{habit}</span>
-                      <div className="flex min-w-max gap-1 pb-1">
-                        {[...chartEntries].map((entry) => {
-                          const checked = entry.habits?.includes(habit) ?? false
-                          return (
-                            <span
-                              key={`${habit}-${entry.date}`}
-                              title={`${entry.date}: ${habit} ${checked ? 'completed' : 'not completed'}`}
-                              className={`size-3.5 rounded-[3px] ${checked ? 'bg-pine' : 'bg-[#edf0e8]'}`}
-                            />
-                          )
-                        })}
+                    <div key={habit} className="grid grid-cols-[92px_minmax(0,1fr)] items-center gap-2">
+                      <span className="sticky left-0 z-10 truncate bg-white pr-1 text-xs font-semibold" title={habit}>{habit}</span>
+                      <div className="overflow-x-auto overscroll-x-contain pb-1">
+                        <div className="flex min-w-max gap-1">
+                          {[...chartEntries].map((entry) => {
+                            const checked = entry.habits?.includes(habit) ?? false
+                            return (
+                              <span
+                                key={`${habit}-${entry.date}`}
+                                title={`${entry.date}: ${habit} ${checked ? 'completed' : 'not completed'}`}
+                                className={`size-3.5 shrink-0 rounded-[3px] ${checked ? 'bg-pine' : 'bg-[#edf0e8]'}`}
+                              />
+                            )
+                          })}
+                        </div>
                       </div>
                     </div>
                   ))}
-                  </div>
                 </div>
+                {chartEntries.length > 0 && (
+                  <div className="mt-2 grid grid-cols-[92px_minmax(0,1fr)] items-center gap-2 text-[11px] text-muted">
+                    <span className="pr-1">Date range</span>
+                    <div className="flex justify-between gap-2 border-t border-line pt-1.5">
+                      <span>{formatDate(chartEntries[0].date, { month: 'short', day: 'numeric' })}</span>
+                      {chartEntries.length > 2 && (
+                        <span>{formatDate(chartEntries[Math.floor(chartEntries.length / 2)].date, { month: 'short', day: 'numeric' })}</span>
+                      )}
+                      <span>{formatDate(chartEntries[chartEntries.length - 1].date, { month: 'short', day: 'numeric' })}</span>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </section>
