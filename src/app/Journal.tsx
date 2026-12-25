@@ -504,7 +504,7 @@ function MoodCalendar({
             aria-label="Calendar month"
             value={String(monthNumber)}
             onChange={(event) => setMonth(`${year}-${String(Number(event.target.value)).padStart(2, '0')}`)}
-            className="min-h-9 rounded-lg border-0 bg-transparent px-1.5 text-sm font-semibold text-ink outline-none hover:bg-moss"
+            className="min-h-9 appearance-none rounded-lg border-0 bg-transparent px-1.5 pr-1 text-sm font-semibold text-ink outline-none hover:bg-moss cursor-pointer"
           >
             {Array.from({ length: 12 }, (_, index) => (
               <option key={index + 1} value={index + 1}>{formatDate(`${year}-${String(index + 1).padStart(2, '0')}-01`, { month: 'long' })}</option>
@@ -514,7 +514,7 @@ function MoodCalendar({
             aria-label="Calendar year"
             value={String(year)}
             onChange={(event) => setMonth(`${event.target.value}-${String(monthNumber).padStart(2, '0')}`)}
-            className="min-h-9 rounded-lg border-0 bg-transparent px-1.5 text-sm font-semibold text-ink outline-none hover:bg-moss"
+            className="min-h-9 appearance-none rounded-lg border-0 bg-transparent px-1.5 pr-1 text-sm font-semibold text-ink outline-none hover:bg-moss cursor-pointer"
           >
             {Array.from({ length: today.slice(0, 4).length ? Number(today.slice(0, 4)) - 1999 : 27 }, (_, index) => 2000 + index)
               .reverse()
