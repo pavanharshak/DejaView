@@ -452,7 +452,14 @@ function MoodCalendar({
   const first = new Date(Date.UTC(year, monthNumber - 1, 1))
   const daysInMonth = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate()
   const startOffset = first.getUTCDay()
-  const moodByDate = new Map(entries.filter((entry) => entry.mood != null).map((entry) => [entry.date, entry.mood]))
+  const wellbeingByDate = new Map(
+    entries
+      .filter((entry) => entry.mood != null || entry.energy != null)
+      .map((entry) => {
+        const values = [entry.mood, entry.energy].filter((value): value is number => value != null)
+        return [entry.date, Math.round(values.reduce((sum, value) => sum + value, 0) / values.length)]
+      }),
+  )
 
   const shiftMonth = (delta: number) => {
     const next = new Date(Date.UTC(year, monthNumber - 1 + delta, 1))
@@ -488,13 +495,13 @@ function MoodCalendar({
       <div className="grid grid-cols-7 gap-1">
         {cells.map((cell, index) => {
           if (!cell) return <span key={`blank-${index}`} />
-          const mood = moodByDate.get(cell)
+          const wellbeing = wellbeingByDate.get(cell)
           const disabled = cell > today
-          const moodClass = mood === 1
+          const wellbeingClass = wellbeing === 1
             ? 'bg-[#f4b6b1] text-[#70332e]'
-            : mood != null && mood <= 3
+            : wellbeing != null && wellbeing <= 3
               ? 'bg-[#f7dfa1] text-[#6f5618]'
-              : mood != null
+              : wellbeing != null
                 ? 'bg-[#bad8b2] text-[#31543a]'
                 : 'bg-[#f8f9f5] text-ink hover:bg-moss'
           return (
@@ -505,7 +512,7 @@ function MoodCalendar({
               aria-label={formatDate(cell, { month: 'long', day: 'numeric', year: 'numeric' })}
               aria-pressed={date === cell}
               onClick={() => { onSelect(cell); onClose() }}
-              className={`grid aspect-square min-w-0 place-items-center rounded-md text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-35 ${moodClass} ${date === cell ? 'ring-2 ring-pine ring-offset-1' : ''}`}
+              className={`grid aspect-square min-w-0 place-items-center rounded-md text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-35 ${wellbeingClass} ${date === cell ? 'ring-2 ring-pine ring-offset-1' : ''}`}
             >
               {Number(cell.slice(-2))}
             </button>
@@ -513,9 +520,9 @@ function MoodCalendar({
         })}
       </div>
       <div className="mt-3 flex items-center justify-between border-t border-line pt-2 text-[11px] text-muted">
-        <span className="flex items-center gap-1"><span className="size-2 rounded-sm bg-[#f4b6b1]" /> Mood 1</span>
-        <span className="flex items-center gap-1"><span className="size-2 rounded-sm bg-[#f7dfa1]" /> Mood 2–3</span>
-        <span className="flex items-center gap-1"><span className="size-2 rounded-sm bg-[#bad8b2]" /> Mood 4–5</span>
+        <span className="flex items-center gap-1"><span className="size-2 rounded-sm bg-[#f4b6b1]" /> Avg. 1</span>
+        <span className="flex items-center gap-1"><span className="size-2 rounded-sm bg-[#f7dfa1]" /> Avg. 2–3</span>
+        <span className="flex items-center gap-1"><span className="size-2 rounded-sm bg-[#bad8b2]" /> Avg. 4–5</span>
       </div>
     </div>
   )
