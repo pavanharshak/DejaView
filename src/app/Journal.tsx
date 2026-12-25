@@ -699,12 +699,12 @@ function Insights({
                   })}
                 </div>
                 <p className="mb-2 text-xs font-semibold text-muted">Daily habit map</p>
-                <div className="grid gap-2">
-                  {habitCounts.map(({ habit }) => (
-                    <div key={habit} className="grid grid-cols-[92px_minmax(0,1fr)] items-center gap-2">
-                      <span className="sticky left-0 z-10 truncate bg-white pr-1 text-xs font-semibold" title={habit}>{habit}</span>
-                      <div className="overflow-x-auto overscroll-x-contain pb-1">
-                        <div className="flex min-w-max gap-1">
+                <div className="max-w-full overflow-x-auto overscroll-x-contain pb-2">
+                  <div className="grid min-w-max gap-y-2">
+                    {habitCounts.map(({ habit }) => (
+                      <div key={habit} className="grid grid-cols-[92px_auto] items-center gap-2">
+                        <span className="sticky left-0 z-10 w-[92px] bg-white pr-2 text-xs font-semibold" title={habit}>{habit}</span>
+                        <div className="flex gap-1 pr-2">
                           {[...chartEntries].map((entry) => {
                             const checked = entry.habits?.includes(habit) ?? false
                             return (
@@ -717,8 +717,8 @@ function Insights({
                           })}
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
                 {chartEntries.length > 0 && (
                   <div className="mt-2 grid grid-cols-[92px_minmax(0,1fr)] items-center gap-2 text-[11px] text-muted">
