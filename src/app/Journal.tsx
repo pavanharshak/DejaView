@@ -516,7 +516,7 @@ function MoodCalendar({
             onChange={(event) => setMonth(`${event.target.value}-${String(monthNumber).padStart(2, '0')}`)}
             className="min-h-9 appearance-none rounded-lg border-0 bg-transparent px-1.5 pr-1 text-sm font-semibold text-ink outline-none hover:bg-moss cursor-pointer"
           >
-            {Array.from({ length: today.slice(0, 4).length ? Number(today.slice(0, 4)) - 1999 : 27 }, (_, index) => 2000 + index)
+            {Array.from({ length: 101 }, (_, index) => 2000 + index)
               .reverse()
               .map((optionYear) => (
                 <option key={optionYear} value={optionYear}>{optionYear}</option>
@@ -527,7 +527,7 @@ function MoodCalendar({
           type="button"
           className="grid size-9 place-items-center rounded-lg hover:bg-moss disabled:opacity-40"
           aria-label="Next month"
-          disabled={month >= today.slice(0, 7)}
+          disabled={false}
           onClick={() => shiftMonth(1)}
         >
           <Icon name="right" size={16} />
@@ -540,7 +540,7 @@ function MoodCalendar({
         {cells.map((cell, index) => {
           if (!cell) return <span key={`blank-${index}`} />
           const wellbeing = wellbeingByDate.get(cell)
-          const disabled = cell > today
+          const disabled = false
           const wellbeingClass = wellbeing === 1
             ? 'bg-[#f4b6b1] text-[#70332e]'
             : wellbeing != null && wellbeing <= 3
@@ -975,7 +975,7 @@ export default function Journal() {
   const matches = useMemo(() => {
     if (!date || !monthDayKey) return []
     const rows = monthDayCache[monthDayKey] ?? []
-    return rows.filter((e) => e.date <= date).sort((a, b) => b.date.localeCompare(a.date))
+    return rows.filter((e) => e.date.slice(5) === monthDayKey).sort((a, b) => b.date.localeCompare(a.date))
   }, [monthDayCache, monthDayKey, date])
 
   const select = (next: string) => {
@@ -1344,7 +1344,7 @@ export default function Journal() {
               type="button"
               className={quiet}
               aria-label="Next day"
-              disabled={!date || working || date >= today}
+              disabled={!date || working}
               onClick={() => select(shiftDay(date, 1))}
             >
               <Icon name="right" size={16} />
