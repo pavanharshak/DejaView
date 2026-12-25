@@ -372,7 +372,7 @@ function Timeline({
   if (loading) {
     return (
       <div className="rounded-xl border border-line bg-[#f9faf6] px-4 py-6 text-center text-sm text-muted">
-        Loading past years…
+        Loading recorded years…
       </div>
     )
   }
@@ -383,7 +383,7 @@ function Timeline({
         <span className="mx-auto grid size-10 place-items-center rounded-full bg-moss text-pine">
           <Icon name="book" size={17} />
         </span>
-        <p className="mt-2.5 text-sm font-semibold">No earlier entries yet</p>
+        <p className="mt-2.5 text-sm font-semibold">No recorded entries yet</p>
         <p className="mt-1 text-sm leading-relaxed text-muted">
           Reflections from {formatDate(date, monthDayFmt) || 'this day'} will appear here in future
           years.
@@ -398,7 +398,7 @@ function Timeline({
     <div className="grid gap-2.5">
       <div className="flex items-center justify-between gap-2 text-xs text-muted">
         <span>
-          {matches.length} earlier {matches.length === 1 ? 'year' : 'years'} recorded
+          {matches.length} recorded {matches.length === 1 ? 'year' : 'years'}
         </span>
         {matches.length > 1 && (
           <button
@@ -499,7 +499,30 @@ function MoodCalendar({
         <button type="button" className="grid size-9 place-items-center rounded-lg hover:bg-moss" aria-label="Previous month" onClick={() => shiftMonth(-1)}>
           <Icon name="left" size={16} />
         </button>
-        <span className="font-editorial text-lg">{formatDate(`${month}-01`, { month: 'long', year: 'numeric' })}</span>
+        <div className="flex items-center gap-1">
+          <select
+            aria-label="Calendar month"
+            value={String(monthNumber)}
+            onChange={(event) => setMonth(`${year}-${String(Number(event.target.value)).padStart(2, '0')}`)}
+            className="min-h-9 rounded-lg border-0 bg-transparent px-1.5 text-sm font-semibold text-ink outline-none hover:bg-moss"
+          >
+            {Array.from({ length: 12 }, (_, index) => (
+              <option key={index + 1} value={index + 1}>{formatDate(`${year}-${String(index + 1).padStart(2, '0')}-01`, { month: 'long' })}</option>
+            ))}
+          </select>
+          <select
+            aria-label="Calendar year"
+            value={String(year)}
+            onChange={(event) => setMonth(`${event.target.value}-${String(monthNumber).padStart(2, '0')}`)}
+            className="min-h-9 rounded-lg border-0 bg-transparent px-1.5 text-sm font-semibold text-ink outline-none hover:bg-moss"
+          >
+            {Array.from({ length: today.slice(0, 4).length ? Number(today.slice(0, 4)) - 1999 : 27 }, (_, index) => 2000 + index)
+              .reverse()
+              .map((optionYear) => (
+                <option key={optionYear} value={optionYear}>{optionYear}</option>
+              ))}
+          </select>
+        </div>
         <button
           type="button"
           className="grid size-9 place-items-center rounded-lg hover:bg-moss disabled:opacity-40"
@@ -952,7 +975,7 @@ export default function Journal() {
   const matches = useMemo(() => {
     if (!date || !monthDayKey) return []
     const rows = monthDayCache[monthDayKey] ?? []
-    return rows.filter((e) => e.date < date).sort((a, b) => b.date.localeCompare(a.date))
+    return rows.filter((e) => e.date <= date).sort((a, b) => b.date.localeCompare(a.date))
   }, [monthDayCache, monthDayKey, date])
 
   const select = (next: string) => {
@@ -1519,7 +1542,7 @@ export default function Journal() {
           <section className={`${card} mt-6`}>
             <h2 className="font-editorial text-3xl">On this day</h2>
             <p className="mt-2 mb-5 text-sm text-muted">
-              Every earlier reflection from {formatDate(date, monthDayFmt)}, newest first across all
+              Every reflection from {formatDate(date, monthDayFmt)}, newest first across all
               recorded years. Pick a different date to look back.
             </p>
             <Timeline
