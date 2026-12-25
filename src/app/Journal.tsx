@@ -908,13 +908,22 @@ export default function Journal() {
             const activeSessionId = snapshot.data()?.sessionId
             if (!snapshot.exists() || !activeSessionId || activeSessionId === sessionId) return
             void (async () => {
-              const draft = readDrafts(uid)[localDay()]
+              const today = localDay()
+              const storedDraft = readDrafts(uid)[today]
+              const activeDraft = drafts[today]
+              const draft = activeDraft ?? storedDraft
+              let saved = true
               if (draft && hasReflection(draft)) {
-                await saveEntryToFirestore(uid, draft)
+                const result = await saveEntryToFirestore(uid, draft)
+                saved = Boolean(result.entry)
               }
-              writeDrafts(uid, {})
-              setDrafts({})
-              setStatus('A newer sign-in started. Your draft was saved and this session was signed out.')
+              if (saved) {
+                writeDrafts(uid, {})
+                setDrafts({})
+                setStatus('A newer sign-in started. Your draft was saved and this session was signed out.')
+              } else {
+                setStatus('A newer sign-in started. Your draft could not be saved; it was kept on this page before sign-out.')
+              }
               await signOut(auth).catch(() => undefined)
             })()
           })
@@ -1534,7 +1543,6 @@ export default function Journal() {
                       </span>
                     </button>
                   </fieldset>
-                  {field('movementNote')}
                   <fieldset>
                     <legend className="mb-1 text-sm font-semibold">Core habits</legend>
                     <div className="flex flex-wrap gap-x-3">

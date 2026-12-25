@@ -5,7 +5,6 @@ export const prompts = {
   friction: ['Biggest friction', 'What slowed you down or distracted you?'],
   learned: ['Learned / discovered', 'A new skill, insight, or idea…'],
   sleep: ['Sleep quality', 'e.g. 7 hours, well rested'],
-  movementNote: ['Movement note', 'A walk, a workout, or a rest day…'],
   goal: ['Goal progress', 'One small step toward a bigger goal…'],
   priority: ['Current priority', 'What matters most right now?'],
   future: ['Note to future me', 'What would you ask yourself a year from now?'],

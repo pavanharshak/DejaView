@@ -82,9 +82,6 @@ function seedEntry(date: string, index: number): Entry {
     friction: friction[(seed + 2) % friction.length],
     learned: learned[(seed + 3) % learned.length],
     sleep: `${6 + (seed % 3)} hours, ${seed % 2 ? 'restless at times' : 'well rested'}`,
-    movementNote: movement === 'yes'
-      ? ['A 30-minute walk.', 'A short gym session.', 'Stretching and a long walk.'][seed % 3]
-      : 'A rest day with light stretching.',
     goal: index % 5 === 0
       ? 'Make steady progress on one meaningful goal.'
       : 'Keep the day balanced and intentional.',
@@ -155,7 +152,7 @@ const testEntries: Entry[] = generateTestEntries()
     headline: 'A calm and productive Christmas morning', trigger: 'Slow breakfast and a clear start.',
     win: 'Finished the journal layout and verified the local setup.', friction: 'Port conflicts from stale servers.',
     learned: 'Keeping one server process active makes local testing much easier.', sleep: '7.5 hours, rested',
-    movementNote: 'A relaxed 30-minute walk after lunch.', goal: 'Ship the app confidently.',
+    goal: 'Ship the app confidently.',
     priority: 'Test the diary, data rules, and view-only behavior.', future: 'Remember how much small consistency compounds.',
   },
   {
@@ -163,44 +160,44 @@ const testEntries: Entry[] = generateTestEntries()
     headline: 'A quieter day before Christmas', trigger: 'A busy afternoon and lower energy.',
     win: 'Resolved the Firebase environment setup.', friction: 'Too many browser tabs and notifications.',
     learned: 'Small focused sessions are more effective than long ones.', sleep: '6.5 hours',
-    movementNote: 'Light stretching.', goal: 'Finish remaining app checks.', priority: 'Stay focused.', future: 'Keep tomorrow deliberately simple.',
+    goal: 'Finish remaining app checks.', priority: 'Stay focused.', future: 'Keep tomorrow deliberately simple.',
   },
   {
     date: '2026-12-20', mood: 5, energy: 4, movement: 'yes', habits: ['Reading', 'Coding', 'Hydration'],
     headline: 'Good ideas arrived in the morning', win: 'Built a feature end to end.',
     friction: 'Some setup time was spent on tooling.', learned: 'Documenting decisions saves time later.', sleep: '8 hours',
-    movementNote: 'Strength training for 40 minutes.', goal: 'Maintain momentum.', priority: 'Build useful things.',
+    goal: 'Maintain momentum.', priority: 'Build useful things.',
     future: 'Keep protecting the morning focus block.',
   },
   {
     date: '2026-12-12', mood: 2, energy: 2, movement: 'no', habits: ['Reading'],
     headline: 'A low-energy Saturday', trigger: 'A full week caught up with me.', win: 'Kept the day gentle.',
     friction: 'Difficulty concentrating.', learned: 'Recovery days are productive in their own way.', sleep: '8 hours, deep',
-    movementNote: 'Slow stretching.', goal: 'Reset before the next week.', priority: 'Rest.', future: 'Honor low-energy days sooner.',
+    goal: 'Reset before the next week.', priority: 'Rest.', future: 'Honor low-energy days sooner.',
   },
   {
     date: '2026-12-10', mood: 3, energy: 3, movement: 'yes', habits: ['Hydration'],
     headline: 'Steady progress', trigger: 'A focused morning.', win: 'Cleared two important tasks.',
     friction: 'An afternoon meeting ran late.', learned: 'Batching work protects focus.', sleep: '7 hours',
-    movementNote: '20-minute walk.', goal: 'Finish one meaningful task daily.', priority: 'Deep work.', future: 'Keep meetings away from mornings.',
+    goal: 'Finish one meaningful task daily.', priority: 'Deep work.', future: 'Keep meetings away from mornings.',
   },
   {
     date: '2026-11-28', mood: 4, energy: 4, movement: 'yes', habits: ['Reading', 'Coding'],
     headline: 'A satisfying late-November day', trigger: 'Good weather and a clear plan.', win: 'Completed a personal project milestone.',
     friction: 'Lost track of time.', learned: 'A visible plan reduces mental load.', sleep: '7.5 hours',
-    movementNote: 'Long walk in the park.', goal: 'Keep a consistent finishing routine.', priority: 'Momentum.', future: 'Protect weekends for long-form work.',
+    goal: 'Keep a consistent finishing routine.', priority: 'Momentum.', future: 'Protect weekends for long-form work.',
   },
   {
     date: '2026-10-18', mood: 3, energy: 4, movement: 'yes', habits: ['Coding', 'Hydration'],
     headline: 'Focused despite the pace', trigger: 'A useful conversation.', win: 'Solved a stubborn bug.',
     friction: 'Context switching.', learned: 'Writing down uncertainty makes it manageable.', sleep: '6.5 hours',
-    movementNote: 'Evening cycling.', goal: 'Improve technical confidence.', priority: 'Learning.', future: 'Revisit this problem-solving approach.',
+    goal: 'Improve technical confidence.', priority: 'Learning.', future: 'Revisit this problem-solving approach.',
   },
   {
     date: '2026-06-14', mood: 5, energy: 4, movement: 'yes', habits: ['Reading', 'Coding', 'Hydration'],
     headline: 'A bright midsummer weekend', trigger: 'Warm weather and free time.', win: 'Finished a major reading goal.',
     friction: 'A little heat fatigue.', learned: 'Preparation makes spontaneous plans easier.', sleep: '8 hours',
-    movementNote: 'Hike and swimming.', goal: 'Keep balance between work and leisure.', priority: 'Enjoying the season.', future: 'Plan another outdoors-focused weekend.',
+    goal: 'Keep balance between work and leisure.', priority: 'Enjoying the season.', future: 'Plan another outdoors-focused weekend.',
   },
 */
 

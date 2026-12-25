@@ -38,7 +38,6 @@ service cloud.firestore {
         'friction',
         'learned',
         'sleep',
-        'movementNote',
         'goal',
         'priority',
         'future',
@@ -80,7 +79,6 @@ service cloud.firestore {
         && optionalText(data, 'friction', 2000)
         && optionalText(data, 'learned', 2000)
         && optionalText(data, 'sleep', 2000)
-        && optionalText(data, 'movementNote', 2000)
         && optionalText(data, 'goal', 2000)
         && optionalText(data, 'priority', 2000)
         && optionalText(data, 'future', 2000);
